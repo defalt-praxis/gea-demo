@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group-Evolving Agents (GEA) - Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 1.1rem;
+        }
+
+        .paper-link {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            background: rgba(124, 58, 237, 0.2);
+            border: 1px solid #7c3aed;
+            border-radius: 8px;
+            color: #a78bfa;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .paper-link:hover {
+            background: rgba(124, 58, 237, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .key-insight {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(124, 58, 237, 0.1));
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .key-insight h3 {
+            color: #00d4ff;
+            margin-bottom: 0.75rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .comparison-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .comparison-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .evolution-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .evolution-panel h3 {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tree-evolution h3 { color: #f97316; }
+        .group-evolution h3 { color: #22c55e; }
+
+        .evolution-canvas {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            width: 100%;
+            height: 350px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #7c3aed, #06b6d4);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .generation-info {
+            text-align: center;
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background: rgba(124, 58, 237, 0.1);
+            border-radius: 8px;
+        }
+
+        .generation-info span {
+            color: #a78bfa;
+            font-weight: bold;
+        }
+
+        .explanation {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .explanation h3 {
+            color: #00d4ff;
+            margin-bottom: 1rem;
+        }
+
+        .explanation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .explanation-item {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            padding: 1rem;
+            border-left: 3px solid #7c3aed;
+        }
+
+        .explanation-item h4 {
+            color: #a78bfa;
+            margin-bottom: 0.5rem;
+        }
+
+        .explanation-item p {
+            color: #999;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .performance-chart {
+            margin-top: 2rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .performance-chart h3 {
+            color: #00d4ff;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .chart-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 2rem;
+            height: 280px;
+            padding: 1rem;
+        }
+
+        .bar-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .bar {
+            width: 80px;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 0.5rem;
+            font-weight: bold;
+            color: white;
+            transition: height 1s ease;
+        }
+
+        .bar-label {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #888;
+            max-width: 100px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #666;
+        }
+
+        footer a {
+            color: #7c3aed;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .shared { background: #22c55e; }
+        .isolated { background: #f97316; }
+        .best { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .sharing-indicator {
+            animation: pulse 1s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧬 Group-Evolving Agents (GEA)</h1>
+            <p class="subtitle">Open-Ended Self-Improvement via Experience Sharing</p>
+            <a href="https://arxiv.org/abs/2602.04837" class="paper-link" target="_blank">📄 Read Paper (arXiv:2602.04837)</a>
+        </header>
+
+        <div class="key-insight">
+            <h3>💡 Key Insight</h3>
+            <p>Traditional self-evolving agents use <strong>tree-structured evolution</strong> where each branch evolves independently. 
+            This leads to <strong>inefficient utilization of exploratory diversity</strong> — discoveries in one branch never help other branches.
+            GEA treats the <strong>group as the evolutionary unit</strong>, enabling explicit experience sharing across all agents.</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">71.0%</div>
+                <div class="stat-label">SWE-bench Verified</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">+14.3%</div>
+                <div class="stat-label">vs Self-Evolving SOTA</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">88.3%</div>
+                <div class="stat-label">Polyglot Benchmark</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">1.4</div>
+                <div class="stat-label">Avg Iterations to Fix Bugs</div>
+            </div>
+        </div>
+
+        <div class="generation-info">
+            Generation: <span id="gen-counter">0</span> / 10 | 
+            Tree Best Score: <span id="tree-score">0</span> | 
+            Group Best Score: <span id="group-score">0</span>
+        </div>
+
+        <div class="controls">
+            <button class="btn-primary" id="evolve-btn">▶️ Evolve One Generation</button>
+            <button class="btn-secondary" id="auto-btn">⚡ Auto-Evolve</button>
+            <button class="btn-secondary" id="reset-btn">🔄 Reset</button>
+        </div>
+
+        <div class="comparison-section">
+            <div class="evolution-panel tree-evolution">
+                <h3>🌳 Tree-Structured Evolution (Traditional)</h3>
+                <canvas id="tree-canvas" class="evolution-canvas"></canvas>
+            </div>
+            <div class="evolution-panel group-evolution">
+                <h3>🔗 Group Evolution (GEA)</h3>
+                <canvas id="group-canvas" class="evolution-canvas"></canvas>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-dot isolated"></div>
+                <span>Isolated Branch</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot shared"></div>
+                <span>Shared Experience</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot best"></div>
+                <span>Best Performer</span>
+            </div>
+        </div>
+
+        <div class="performance-chart">
+            <h3>📊 Benchmark Comparison</h3>
+            <div class="chart-container" id="chart-container">
+                <div class="bar-group">
+                    <div class="bar" style="height: 142px; background: linear-gradient(180deg, #f97316, #ea580c);">56.7%</div>
+                    <div class="bar-label">Self-Evolving<br>(Tree)</div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar" style="height: 178px; background: linear-gradient(180deg, #22c55e, #16a34a);">71.0%</div>
+                    <div class="bar-label">GEA<br>(Group)</div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar" style="height: 180px; background: linear-gradient(180deg, #7c3aed, #6d28d9);">71.8%</div>
+                    <div class="bar-label">Human-Designed<br>Frameworks</div>
+                </div>
+            </div>
+            <p style="text-align: center; color: #666; margin-top: 1rem;">SWE-bench Verified Accuracy (%)</p>
+        </div>
+
+        <div class="explanation">
+            <h3>🧠 How GEA Works</h3>
+            <div class="explanation-grid">
+                <div class="explanation-item">
+                    <h4>1. Group as Evolutionary Unit</h4>
+                    <p>Instead of isolated branches competing, the entire group evolves together. Each agent's discoveries immediately benefit all others.</p>
+                </div>
+                <div class="explanation-item">
+                    <h4>2. Experience Sharing</h4>
+                    <p>When one agent finds a successful strategy, it's explicitly shared and reused across the group throughout evolution.</p>
+                </div>
+                <div class="explanation-item">
+                    <h4>3. Diversity → Progress</h4>
+                    <p>Early exploratory diversity is converted into sustained long-term improvements instead of being lost in dead-end branches.</p>
+                </div>
+                <div class="explanation-item">
+                    <h4>4. Self-Healing</h4>
+                    <p>GEA fixes framework-level bugs in 1.4 iterations on average (vs 5 for tree-based methods), enabling robust autonomous operation.</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Demo by <a href="https://github.com/defalt-praxis">@defalt-praxis</a> | 
+            Paper: Weng et al. (2026) | 
+            <a href="https://arxiv.org/abs/2602.04837">arXiv:2602.04837</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // Canvas setup
+        const treeCanvas = document.getElementById('tree-canvas');
+        const groupCanvas = document.getElementById('group-canvas');
+        const treeCtx = treeCanvas.getContext('2d');
+        const groupCtx = groupCanvas.getContext('2d');
+
+        function resizeCanvas(canvas) {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width - 48;
+            canvas.height = 350;
+        }
+
+        resizeCanvas(treeCanvas);
+        resizeCanvas(groupCanvas);
+
+        window.addEventListener('resize', () => {
+            resizeCanvas(treeCanvas);
+            resizeCanvas(groupCanvas);
+            drawTree();
+            drawGroup();
+        });
+
+        // Evolution state
+        let generation = 0;
+        let treeAgents = [];
+        let groupAgents = [];
+        let autoInterval = null;
+        let sharedKnowledge = [];
+
+        // Initialize agents
+        function initAgents() {
+            generation = 0;
+            treeAgents = [];
+            groupAgents = [];
+            sharedKnowledge = [];
+
+            // Tree structure: root with branches
+            const rootX = treeCanvas.width / 2;
+            const rootY = 40;
+            treeAgents.push({
+                x: rootX, y: rootY, score: 50, parent: null, children: [], id: 0
+            });
+
+            // Group structure: circle of agents
+            const centerX = groupCanvas.width / 2;
+            const centerY = groupCanvas.height / 2;
+            const radius = 100;
+            for (let i = 0; i < 6; i++) {
+                const angle = (i / 6) * Math.PI * 2 - Math.PI / 2;
+                groupAgents.push({
+                    x: centerX + Math.cos(angle) * radius,
+                    y: centerY + Math.sin(angle) * radius,
+                    score: 50,
+                    id: i,
+                    experiences: []
+                });
+            }
+
+            updateUI();
+            drawTree();
+            drawGroup();
+        }
+
+        // Evolve tree (traditional)
+        function evolveTree() {
+            const newAgents = [];
+            const leafs = treeAgents.filter(a => a.children.length === 0);
+            
+            leafs.forEach(agent => {
+                // Each leaf spawns 1-2 children
+                const numChildren = Math.random() > 0.5 ? 2 : 1;
+                for (let i = 0; i < numChildren; i++) {
+                    // Random mutation, isolated improvement
+                    const improvement = (Math.random() - 0.3) * 15;
+                    const child = {
+                        x: agent.x + (Math.random() - 0.5) * 80,
+                        y: agent.y + 50,
+                        score: Math.max(0, Math.min(100, agent.score + improvement)),
+                        parent: agent,
+                        children: [],
+                        id: treeAgents.length + newAgents.length
+                    };
+                    agent.children.push(child);
+                    newAgents.push(child);
+                }
+            });
+
+            treeAgents.push(...newAgents);
+        }
+
+        // Evolve group (GEA)
+        function evolveGroup() {
+            // Find best experience from last round
+            const bestAgent = groupAgents.reduce((a, b) => a.score > b.score ? a : b);
+            const bestExperience = {
+                score: bestAgent.score,
+                strategy: Math.random(),
+                gen: generation
+            };
+            sharedKnowledge.push(bestExperience);
+
+            // All agents benefit from shared knowledge
+            groupAgents.forEach(agent => {
+                // Base improvement from own exploration
+                let improvement = (Math.random() - 0.2) * 10;
+                
+                // Bonus from shared knowledge (key GEA mechanism)
+                const knowledgeBonus = sharedKnowledge.length * 2;
+                improvement += knowledgeBonus * (Math.random() * 0.5);
+
+                agent.score = Math.max(0, Math.min(100, agent.score + improvement));
+                agent.experiences.push(bestExperience);
+            });
+        }
+
+        // Drawing functions
+        function drawTree() {
+            treeCtx.clearRect(0, 0, treeCanvas.width, treeCanvas.height);
+
+            // Draw connections
+            treeCtx.strokeStyle = 'rgba(249, 115, 22, 0.3)';
+            treeCtx.lineWidth = 2;
+            treeAgents.forEach(agent => {
+                if (agent.parent) {
+                    treeCtx.beginPath();
+                    treeCtx.moveTo(agent.parent.x, agent.parent.y);
+                    treeCtx.lineTo(agent.x, agent.y);
+                    treeCtx.stroke();
+                }
+            });
+
+            // Draw agents
+            const bestScore = Math.max(...treeAgents.map(a => a.score));
+            treeAgents.forEach(agent => {
+                const size = 8 + (agent.score / 100) * 12;
+                const isBest = agent.score === bestScore && generation > 0;
+                
+                if (isBest) {
+                    treeCtx.fillStyle = '#fbbf24';
+                    treeCtx.shadowColor = '#fbbf24';
+                    treeCtx.shadowBlur = 15;
+                } else {
+                    treeCtx.fillStyle = `rgba(249, 115, 22, ${0.4 + (agent.score / 100) * 0.6})`;
+                    treeCtx.shadowBlur = 0;
+                }
+
+                treeCtx.beginPath();
+                treeCtx.arc(agent.x, agent.y, size, 0, Math.PI * 2);
+                treeCtx.fill();
+                treeCtx.shadowBlur = 0;
+            });
+
+            // Label
+            treeCtx.fillStyle = '#888';
+            treeCtx.font = '12px system-ui';
+            treeCtx.textAlign = 'center';
+            treeCtx.fillText('Isolated branches - no knowledge sharing', treeCanvas.width / 2, treeCanvas.height - 10);
+        }
+
+        function drawGroup() {
+            groupCtx.clearRect(0, 0, groupCanvas.width, groupCanvas.height);
+
+            const centerX = groupCanvas.width / 2;
+            const centerY = groupCanvas.height / 2;
+
+            // Draw shared knowledge connections
+            if (generation > 0) {
+                groupCtx.strokeStyle = 'rgba(34, 197, 94, 0.2)';
+                groupCtx.lineWidth = 1;
+                groupAgents.forEach((agent, i) => {
+                    groupAgents.forEach((other, j) => {
+                        if (i < j) {
+                            groupCtx.beginPath();
+                            groupCtx.moveTo(agent.x, agent.y);
+                            groupCtx.lineTo(other.x, other.y);
+                            groupCtx.stroke();
+                        }
+                    });
+                });
+
+                // Draw center knowledge hub
+                groupCtx.fillStyle = 'rgba(34, 197, 94, 0.1)';
+                groupCtx.beginPath();
+                groupCtx.arc(centerX, centerY, 30 + sharedKnowledge.length * 5, 0, Math.PI * 2);
+                groupCtx.fill();
+
+                groupCtx.fillStyle = '#22c55e';
+                groupCtx.font = 'bold 14px system-ui';
+                groupCtx.textAlign = 'center';
+                groupCtx.fillText(`${sharedKnowledge.length}`, centerX, centerY + 5);
+                groupCtx.font = '10px system-ui';
+                groupCtx.fillText('shared', centerX, centerY + 18);
+            }
+
+            // Draw agents
+            const bestScore = Math.max(...groupAgents.map(a => a.score));
+            groupAgents.forEach(agent => {
+                const size = 12 + (agent.score / 100) * 15;
+                const isBest = agent.score === bestScore && generation > 0;
+
+                if (isBest) {
+                    groupCtx.fillStyle = '#fbbf24';
+                    groupCtx.shadowColor = '#fbbf24';
+                    groupCtx.shadowBlur = 15;
+                } else {
+                    groupCtx.fillStyle = `rgba(34, 197, 94, ${0.5 + (agent.score / 100) * 0.5})`;
+                    groupCtx.shadowBlur = 0;
+                }
+
+                groupCtx.beginPath();
+                groupCtx.arc(agent.x, agent.y, size, 0, Math.PI * 2);
+                groupCtx.fill();
+                groupCtx.shadowBlur = 0;
+
+                // Score label
+                groupCtx.fillStyle = '#fff';
+                groupCtx.font = 'bold 10px system-ui';
+                groupCtx.textAlign = 'center';
+                groupCtx.fillText(Math.round(agent.score), agent.x, agent.y + 4);
+            });
+
+            // Label
+            groupCtx.fillStyle = '#888';
+            groupCtx.font = '12px system-ui';
+            groupCtx.textAlign = 'center';
+            groupCtx.fillText('All agents share and reuse experiences', groupCanvas.width / 2, groupCanvas.height - 10);
+        }
+
+        function updateUI() {
+            document.getElementById('gen-counter').textContent = generation;
+            
+            const treeLeafs = treeAgents.filter(a => a.children.length === 0);
+            const treeBest = treeLeafs.length > 0 ? Math.max(...treeLeafs.map(a => a.score)) : 50;
+            const groupBest = Math.max(...groupAgents.map(a => a.score));
+            
+            document.getElementById('tree-score').textContent = Math.round(treeBest);
+            document.getElementById('group-score').textContent = Math.round(groupBest);
+        }
+
+        // Event handlers
+        document.getElementById('evolve-btn').addEventListener('click', () => {
+            if (generation < 10) {
+                generation++;
+                evolveTree();
+                evolveGroup();
+                updateUI();
+                drawTree();
+                drawGroup();
+            }
+        });
+
+        document.getElementById('auto-btn').addEventListener('click', () => {
+            if (autoInterval) {
+                clearInterval(autoInterval);
+                autoInterval = null;
+                document.getElementById('auto-btn').textContent = '⚡ Auto-Evolve';
+            } else {
+                autoInterval = setInterval(() => {
+                    if (generation < 10) {
+                        generation++;
+                        evolveTree();
+                        evolveGroup();
+                        updateUI();
+                        drawTree();
+                        drawGroup();
+                    } else {
+                        clearInterval(autoInterval);
+                        autoInterval = null;
+                        document.getElementById('auto-btn').textContent = '⚡ Auto-Evolve';
+                    }
+                }, 800);
+                document.getElementById('auto-btn').textContent = '⏸️ Pause';
+            }
+        });
+
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            if (autoInterval) {
+                clearInterval(autoInterval);
+                autoInterval = null;
+                document.getElementById('auto-btn').textContent = '⚡ Auto-Evolve';
+            }
+            initAgents();
+        });
+
+        // Initialize
+        initAgents();
+    </script>
+</body>
+</html>
